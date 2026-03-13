@@ -42,6 +42,37 @@ Acesse o site em desenvolvimento: [http://localhost:3000](http://localhost:3000)
 
 Abra [http://localhost:3000](http://localhost:3000) no navegador.
 
+## 🚀 Deploy
+
+### GitHub
+1. Crie um novo repositório no GitHub
+2. Execute os comandos:
+   ```bash
+   git remote add origin https://github.com/SEU_USERNAME/signalnode-audio.git
+   git push -u origin main
+   ```
+
+### Vercel
+1. Acesse [vercel.com](https://vercel.com)
+2. Clique em "New Project"
+3. Importe o repositório do GitHub
+4. Configure as variáveis de ambiente:
+   - `DATABASE_URL`
+   - `DIRECT_URL`
+   - `INFINITEPAY_HANDLE`
+   - `INFINITEPAY_WEBHOOK_URL`
+   - `INFINITEPAY_REDIRECT_URL`
+   - `INFINITEPAY_WEBHOOK_SECRET`
+   - `FIREBASE_PROJECT_ID`
+   - `FIREBASE_PRIVATE_KEY`
+   - `FIREBASE_CLIENT_EMAIL`
+   - `RESEND_API_KEY`
+   - `WHATSAPP_CLOUD_TOKEN`
+   - `WHATSAPP_CLOUD_PHONE_NUMBER_ID`
+   - `ERROR_NOTIFY_WEBHOOK_URL`
+
+5. Deploy automático será feito
+
 ## Estrutura
 
 - `app/(site)/`: Páginas públicas

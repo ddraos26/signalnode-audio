@@ -1,0 +1,195 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider   = "prisma-client"
+  output     = "../app/generated/prisma"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum CheckoutStatus {
+  CREATED
+  PAID
+  CANCELLED
+}
+
+enum PaymentProvider {
+  INFINITYPAY
+}
+
+enum CouponType {
+  FIXED
+  PERCENTAGE
+}
+
+enum UserRole {
+  ADMIN
+  OPERATOR
+}
+
+model Product {
+  id                 String      @id @default(cuid())
+  title              String
+  slug               String      @unique
+  description        String
+  brand              String      @default("SignalNode")
+  category           String      // Microfones, Amplificadores, Caixas, etc.
+  isActive           Boolean     @default(true)
+  optionOneLabel     String      @default("Modelo")
+  optionTwoLabel     String      @default("Potência")
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  coverVariantId     String?
+  variants           Variant[]
+}
+
+model Variant {
+  id         String      @id @default(cuid())
+  productId  String
+  color      String      @default("Preto")
+  storage    String      // Para áudio, talvez "100W", "200W", etc.
+  priceCents Int
+  stock      Int         @default(0)
+  sku        String?     @unique
+  imageUrl   String?
+  checkouts  Checkout[]
+  orderItems OrderItem[]
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Customer {
+  id                 String          @id @default(cuid())
+  name               String
+  phone              String          @unique
+  email              String?
+  cpf                String?
+  zipCode            String?
+  street             String?
+  number             String?
+  complement         String?
+  district           String?
+  city               String?
+  state              String?
+  birthDate          DateTime?
+  createdAt          DateTime        @default(now())
+  orders             Order[]
+  returnRequests     ReturnRequest[]
+}
+
+model Order {
+  id                    String          @id @default(cuid())
+  status                OrderStatus     @default(PENDING)
+  totalCents            Int
+  subtotalCents         Int
+  discountCents         Int
+  shippingCostCents     Int
+  couponCode            String?
+  shippingMethod        String?
+  shippingStatus        String          @default("PENDING")
+  shippingLabel         String?
+  invoiceStatus         String          @default("NOT_ISSUED")
+  invoiceNumber         String?
+  createdAt             DateTime        @default(now())
+  customerId            String
+  customer              Customer        @relation(fields: [customerId], references: [id])
+  items                 OrderItem[]
+  checkout              Checkout?
+  returnRequests        ReturnRequest[]
+}
+
+model OrderItem {
+  id         String  @id @default(cuid())
+  orderId    String
+  variantId  String
+  quantity   Int
+  priceCents Int
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant    Variant @relation(fields: [variantId], references: [id])
+}
+
+model Checkout {
+  id                 String          @id @default(cuid())
+  publicCode         String          @unique
+  status             CheckoutStatus  @default(CREATED)
+  provider           PaymentProvider @default(INFINITYPAY)
+  providerRef        String?
+  paymentUrl         String?
+  receiptUrl         String?
+  customerName       String
+  customerEmail      String?
+  customerPhone      String
+  customerCpf        String?
+  totalCents         Int
+  variantId          String
+  quantity           Int
+  orderId            String?         @unique
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  order              Order?          @relation(fields: [orderId], references: [id])
+  variant            Variant         @relation(fields: [variantId], references: [id])
+}
+
+model Coupon {
+  id               String     @id @default(cuid())
+  code             String     @unique
+  type             CouponType
+  amount           Int
+  minSubtotalCents Int        @default(0)
+  maxDiscountCents Int?
+  usageLimit       Int?
+  usedCount        Int        @default(0)
+  active           Boolean    @default(true)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  createdAt        DateTime   @default(now())
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  role      UserRole @default(ADMIN)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorEmail String?
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+}
+
+model ReturnRequest {
+  id          String   @id @default(cuid())
+  orderId     String
+  reason      String
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id])
+  order       Order    @relation(fields: [orderId], references: [id])
+}
+
+model Lead {
+  id          String   @id @default(cuid())
+  name        String
+  email       String?
+  phone       String
+  message     String?
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

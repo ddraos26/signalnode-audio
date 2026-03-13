@@ -1,22 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SignalNode Audio Professional Audio Systems
 
-## Getting Started
+Loja online para sistemas de áudio profissional, com design clean, painel admin e integração com Infinity Pay.
 
-First, run the development server:
+## 🚀 Site Online
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Acesse o site em desenvolvimento: [http://localhost:3000](http://localhost:3000)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tecnologias
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Next.js 16
+- TypeScript
+- Tailwind CSS
+- Prisma + Neon Postgres
+- Infinity Pay para pagamentos
+
+## Instalação
+
+1. Instale as dependências:
+   ```bash
+   npm install
+   ```
+
+2. Configure o banco de dados:
+   ```bash
+   npx prisma generate
+   npx prisma db push
+   ```
+
+3. Configure as variáveis de ambiente no `.env`:
+   - `DATABASE_URL`
+   - `DIRECT_URL`
+   - `INFINITEPAY_HANDLE`
+   - `INFINITEPAY_WEBHOOK_URL`
+   - `INFINITEPAY_REDIRECT_URL`
+   - `INFINITEPAY_WEBHOOK_SECRET`
+
+4. Execute o servidor de desenvolvimento:
+   ```bash
+   npm run dev
+   ```
+
+Abra [http://localhost:3000](http://localhost:3000) no navegador.
+
+## Estrutura
+
+- `app/(site)/`: Páginas públicas
+- `app/admin/`: Painel administrativo
+- `app/api/`: Rotas da API
+- `lib/`: Utilitários
+- `prisma/`: Schema do banco de dados
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
